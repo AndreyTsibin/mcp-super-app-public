@@ -49,6 +49,10 @@ test("guard blocks destructive commands", async () => {
   assert.match(await verdict("rm -rf build"), /trash/);
   assert.match(await verdict("cd /tmp && rm foo"), /trash/);
   assert.match(await verdict("git reset --hard HEAD~1"), /reset --hard/);
+  assert.match(await verdict("git checkout ."), /checkout \./);
+  assert.match(await verdict("git checkout HEAD -- ."), /checkout \./);
+  assert.match(await verdict("git status && git restore ."), /checkout \./);
+  assert.match(await verdict("git restore --staged --worktree ."), /checkout \./);
   assert.match(await verdict("git clean -fd"), /clean -f/);
   assert.match(await verdict("git push --force origin main"), /push --force/);
 });
@@ -56,6 +60,10 @@ test("guard blocks destructive commands", async () => {
 test("guard allows safe lookalikes", async () => {
   assert.equal(await verdict("git rm --cached secrets.json"), "");
   assert.equal(await verdict("git push --force-with-lease origin main"), "");
+  assert.equal(await verdict("git checkout develop"), "");
+  assert.equal(await verdict("git checkout -- src/index.ts"), "");
+  assert.equal(await verdict("git restore ./src/index.ts"), "");
+  assert.equal(await verdict("git restore --staged ."), "");
   assert.equal(await verdict("ls -la && git status"), "");
   assert.equal(await verdict("npm run build"), "");
 });

@@ -42,6 +42,14 @@ const RULES = [
       "git reset --hard заблокирован: стирает незакоммиченные изменения. Сделай checkpoint-коммит или git stash; если сброс точно нужен — выполни вручную сам.",
   },
   {
+    // git checkout . / git restore . — то же самое, что reset --hard, для всего дерева.
+    // restore --staged только снимает индекс, если рядом нет --worktree.
+    when: ["git\\s+(checkout|restore)\\s+(.*\\s)?\\.(\\s|[;&|)]|$)"],
+    unless: "^(?!.*--worktree).*--staged",
+    reason:
+      "git checkout . / git restore . заблокирован: стирает все незакоммиченные изменения в дереве. Сделай checkpoint-коммит или git stash; откатить один файл — назови его путь явно.",
+  },
+  {
     // git clean -f — сносит неотслеживаемые файлы безвозвратно.
     when: ["git\\s+clean(\\s|$)", "\\s-[a-zA-Z]*f"],
     reason:

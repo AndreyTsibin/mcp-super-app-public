@@ -17,6 +17,7 @@ export const GUARD_PROTECTS = [
   "find … -delete",
   "truncate / shred",
   "git reset --hard",
+  "git checkout . / git restore . (откат всего дерева)",
   "git clean -f",
   "git push --force (кроме --force-with-lease)",
 ];
