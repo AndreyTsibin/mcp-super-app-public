@@ -20,6 +20,7 @@ export function detectStack(stack: string): StackProfile {
       s,
     );
   const isPython = /\b(python|django|flask|fastapi|py)\b/.test(s);
+  const isSwift = /\b(swift|swiftui|appkit|xcode|macos|ios)\b/.test(s);
   const isDocker = /\b(docker|compose)\b/.test(s);
 
   if (isNode) {
@@ -54,6 +55,27 @@ export function detectStack(stack: string): StackProfile {
       gitignore.add(line);
     }
     for (const perm of ["Bash(python3:*)", "Bash(pytest:*)", "Bash(pip:*)"]) {
+      permissions.add(perm);
+    }
+  }
+
+  if (isSwift) {
+    for (const line of [
+      ".build/",
+      "DerivedData/",
+      "xcuserdata/",
+      "*.xcodeproj/project.xcworkspace/",
+      ".swiftpm/",
+      "*.xcarchive",
+    ]) {
+      gitignore.add(line);
+    }
+    for (const perm of [
+      "Bash(swift build:*)",
+      "Bash(swift test:*)",
+      "Bash(swift package:*)",
+      "Bash(xcodebuild:*)",
+    ]) {
       permissions.add(perm);
     }
   }
